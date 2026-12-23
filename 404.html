@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Weiterleitung für geteilte Wunschlisten-Links: https://batool259.github.io/l/CODE
+  Liegt öffentlich im Repo Batool259/l (GitHub Pages). Dieselbe Datei ist dort index.html und 404.html,
+  denn GitHub Pages zeigt bei unbekannten Pfaden wie /l/K7MX4PQA die 404.html.
+  Enthält keine Daten: Der Code steht schon im Link. Gesendet wird nichts.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Wunschliste öffnen</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FAF7F2;
+      color: #2E261F; font: 17px/1.5 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+    main { width: min(100% - 48px, 380px); text-align: center; }
+    h1 { font-size: 26px; margin: 0 0 8px; }
+    p { margin: 0 0 20px; color: #5C4D3E; }
+    .code { display: inline-block; margin: 0 0 24px; padding: 10px 18px; border-radius: 12px; background: #EDE3D5;
+      font: 600 24px/1.2 ui-monospace, Menlo, monospace; letter-spacing: 3px; }
+    a.button { display: block; padding: 15px; border-radius: 999px; background: #8A7055; color: #fff;
+      font-weight: 600; text-decoration: none; }
+    small { display: block; margin-top: 20px; color: #5C4D3E; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Wunschliste öffnen</h1>
+    <p id="text">Die Geschenke-App öffnet sich gleich.</p>
+    <div class="code" id="code" hidden></div>
+    <a class="button" id="open" href="#" hidden>In der App öffnen</a>
+    <small id="hint" hidden>Öffnet sich nichts? Dann in der App unter „Freunde“ diesen Code eingeben.</small>
+  </main>
+  <script>
+    const path = location.pathname.match(/\/l\/([A-Za-z0-9-]{6,64})\/?$/);
+    const code = path ? path[1] : null;
+    // Nur zum Testen mit Expo Go: Die App hängt ihre Adresse an. Sonst geht der Link an die fertige App.
+    const testApp = new URLSearchParams(location.search).get('open');
+    const testTarget =
+      code && /^exp:\/\/[A-Za-z0-9.:-]+\/--\/l\/[A-Za-z0-9-]{6,64}$/.test(testApp || '') && testApp.endsWith('/l/' + code)
+        ? testApp
+        : null;
+
+    if (code) {
+      const target = testTarget || 'geschenkeapp://l/' + code;
+      document.getElementById('code').textContent = code;
+      document.getElementById('open').href = target;
+      for (const id of ['code', 'open', 'hint']) document.getElementById(id).hidden = false;
+      location.href = target;
+    } else {
+      document.getElementById('text').textContent = 'In diesem Link fehlt der Code der Wunschliste.';
+    }
+  </script>
+</body>
+</html>
