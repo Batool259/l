@@ -35,7 +35,7 @@
   <script>
     const path = location.pathname.match(/\/l\/([A-Za-z0-9-]{6,64})\/?$/);
     const code = path ? path[1] : null;
-    // Nur zum Testen mit Expo Go: Die App hängt ihre Adresse an. Sonst geht der Link an die fertige App.
+    // Ältere Links aus Expo Go: Die App hing ihre ganze Adresse an (?open=…). Sie bleiben gültig.
     const testApp = new URLSearchParams(location.search).get('open');
     // Vom eigenen Computer (exp://192.168…/--/l/CODE) oder als Update (exp://u.expo.dev/ID/--/l/CODE?runtime-version=…).
     const testMatch = (testApp || '').match(
@@ -47,7 +47,16 @@
       testHost === 'u.expo.dev' ||
       /^[a-z0-9-]+\.(on\.expo\.app|exp\.direct)$/.test(testHost) ||
       /^(192\.168|10)\.\d{1,3}\.\d{1,3}(\.\d{1,3})?(:\d{2,5})?$/.test(testHost);
-    const testTarget = code && testMatch && trustedHost && testMatch[2] === code ? testApp : null;
+    const oldTarget = code && testMatch && trustedHost && testMatch[2] === code ? testApp : null;
+    // Seit 29.12.2026 kurz und ohne verschachtelte Adresse: /l/CODE?beta=58 öffnet das Beta-Update
+    // für Expo SDK 58 in Expo Go. Lange Links lassen sich in WhatsApp nicht immer antippen.
+    const EXPO_PROJECT = '28a1fc3b-bb0a-4987-8014-dafeeddd3844';
+    const betaSdk = (new URLSearchParams(location.search).get('beta') || '').match(/^\d{2,3}$/);
+    const betaTarget = code && betaSdk
+      ? 'exp://u.expo.dev/' + EXPO_PROJECT + '/--/l/' + code +
+        '?runtime-version=exposdk%3A' + betaSdk[0] + '.0.0&channel-name=beta'
+      : null;
+    const testTarget = betaTarget || oldTarget;
 
     if (code) {
       const target = testTarget || 'geschenkeapp://l/' + code;
