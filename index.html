@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   Weiterleitung für geteilte Wunschlisten-Links: https://batool259.github.io/l/CODE
-  und seit 29.12.2026 für Profil-QR-Codes: https://batool259.github.io/u/PROFILCODE
+  und seit 29.12.2026 für Profil-QR-Codes: https://batool259.github.io/l/u/PROFILCODE
+  (die Seite ist das GitHub-Projekt „l“ und nur unter /l/ erreichbar)
   Liegt öffentlich im Repo Batool259/l (GitHub Pages). Dieselbe Datei ist dort index.html und 404.html,
   denn GitHub Pages zeigt bei unbekannten Pfaden wie /l/K7MX4PQA die 404.html.
   Enthält keine Daten: Der Code steht schon im Link. Gesendet wird nichts.
@@ -34,7 +35,7 @@
     <small id="hint" hidden>Öffnet sich nichts? Dann in der App unter „Freunde“ diesen Code eingeben.</small>
   </main>
   <script>
-    // /l/CODE: eine Wunschliste. /u/CODE: ein Profil (10 Zeichen), es gibt keine Liste frei.
+    // /l/CODE: eine Wunschliste. /l/u/CODE: ein Profil (10 Zeichen), es gibt keine Liste frei.
     const path = location.pathname.match(/\/(l)\/([A-Za-z0-9-]{6,64})\/?$/) ||
       location.pathname.match(/\/(u)\/([A-Z0-9]{10})\/?$/);
     const kind = path ? path[1] : 'l';
