@@ -1,6 +1,7 @@
 <!doctype html>
 <!--
   Weiterleitung für geteilte Wunschlisten-Links: https://batool259.github.io/l/CODE
+  und seit 29.12.2026 für Profil-QR-Codes: https://batool259.github.io/u/PROFILCODE
   Liegt öffentlich im Repo Batool259/l (GitHub Pages). Dieselbe Datei ist dort index.html und 404.html,
   denn GitHub Pages zeigt bei unbekannten Pfaden wie /l/K7MX4PQA die 404.html.
   Enthält keine Daten: Der Code steht schon im Link. Gesendet wird nichts.
@@ -33,8 +34,16 @@
     <small id="hint" hidden>Öffnet sich nichts? Dann in der App unter „Freunde“ diesen Code eingeben.</small>
   </main>
   <script>
-    const path = location.pathname.match(/\/l\/([A-Za-z0-9-]{6,64})\/?$/);
-    const code = path ? path[1] : null;
+    // /l/CODE: eine Wunschliste. /u/CODE: ein Profil (10 Zeichen), es gibt keine Liste frei.
+    const path = location.pathname.match(/\/(l)\/([A-Za-z0-9-]{6,64})\/?$/) ||
+      location.pathname.match(/\/(u)\/([A-Z0-9]{10})\/?$/);
+    const kind = path ? path[1] : 'l';
+    const code = path ? path[2] : null;
+    if (kind === 'u') {
+      document.title = 'Profil öffnen';
+      document.querySelector('h1').textContent = 'Profil öffnen';
+      document.getElementById('hint').textContent = 'Öffnet sich nichts? Dann die Geschenke-App öffnen und den Code noch einmal scannen.';
+    }
     // Ältere Links aus Expo Go: Die App hing ihre ganze Adresse an (?open=…). Sie bleiben gültig.
     const testApp = new URLSearchParams(location.search).get('open');
     // Vom eigenen Computer (exp://192.168…/--/l/CODE) oder als Update (exp://u.expo.dev/ID/--/l/CODE?runtime-version=…).
@@ -47,19 +56,19 @@
       testHost === 'u.expo.dev' ||
       /^[a-z0-9-]+\.(on\.expo\.app|exp\.direct)$/.test(testHost) ||
       /^(192\.168|10)\.\d{1,3}\.\d{1,3}(\.\d{1,3})?(:\d{2,5})?$/.test(testHost);
-    const oldTarget = code && testMatch && trustedHost && testMatch[2] === code ? testApp : null;
+    const oldTarget = kind === 'l' && code && testMatch && trustedHost && testMatch[2] === code ? testApp : null;
     // Seit 29.12.2026 kurz und ohne verschachtelte Adresse: /l/CODE?beta=58 öffnet das Beta-Update
     // für Expo SDK 58 in Expo Go. Lange Links lassen sich in WhatsApp nicht immer antippen.
     const EXPO_PROJECT = '28a1fc3b-bb0a-4987-8014-dafeeddd3844';
     const betaSdk = (new URLSearchParams(location.search).get('beta') || '').match(/^\d{2,3}$/);
     const betaTarget = code && betaSdk
-      ? 'exp://u.expo.dev/' + EXPO_PROJECT + '/--/l/' + code +
+      ? 'exp://u.expo.dev/' + EXPO_PROJECT + '/--/' + kind + '/' + code +
         '?runtime-version=exposdk%3A' + betaSdk[0] + '.0.0&channel-name=beta'
       : null;
     const testTarget = betaTarget || oldTarget;
 
     if (code) {
-      const target = testTarget || 'geschenkeapp://l/' + code;
+      const target = testTarget || 'geschenkeapp://' + kind + '/' + code;
       document.getElementById('code').textContent = code;
       document.getElementById('open').href = target;
       for (const id of ['code', 'open', 'hint']) document.getElementById(id).hidden = false;
